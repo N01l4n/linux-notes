@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="GPTBot" content="noindex, nofollow" />
+  <meta name="CCBot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="./assets/shield.js"></script>
+  <title>Nollan M. · Carnets Linux, Homelab et DevOps</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090e1a;
+      color: #cbd5e1;
+      line-height: 1.68;
+      padding: 44px 20px 64px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 18px; margin-bottom: 34px;
+      border-bottom: 1px solid rgba(148,163,184,0.14);
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem;
+    }
+    nav strong { color: #f8fafc; letter-spacing: 0.06em; }
+    nav a { color: #94a3b8; text-decoration: none; margin-left: 16px; }
+    nav a:hover { color: #38bdf8; }
+    .kicker {
+      display: inline-block; padding: 4px 10px; border-radius: 5px;
+      background: rgba(56,189,248,0.12); color: #38bdf8;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 2.1rem; color: #f8fafc; margin-bottom: 10px; }
+    .lead { color: #94a3b8; max-width: 680px; margin-bottom: 28px; }
+    h2 { font-size: 1.2rem; color: #f8fafc; margin: 34px 0 14px; }
+    details {
+      margin-bottom: 12px; border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.14);
+      background: rgba(15,23,42,0.72);
+      padding: 16px 18px;
+    }
+    summary {
+      cursor: pointer; font-weight: 600; color: #f8fafc;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      list-style: none;
+    }
+    summary span { font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; color: #38bdf8; }
+    details p { margin-top: 12px; font-size: 0.92rem; color: #94a3b8; }
+    pre {
+      margin-top: 12px; padding: 13px 14px; border-radius: 8px;
+      background: #040812; border: 1px solid rgba(148,163,184,0.12);
+      color: #7dd3fc; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.80rem; overflow-x: auto;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      padding: 18px; border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.14);
+      background: rgba(15,23,42,0.68);
+    }
+    .card h3 { font-size: 0.96rem; color: #38bdf8; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; color: #94a3b8; }
+    footer {
+      margin-top: 46px; padding-top: 18px;
+      border-top: 1px solid rgba(148,163,184,0.14);
+      font-size: 0.82rem; color: #64748b;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    footer a { color: #38bdf8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <strong>~/nollan/notes</strong>
+      <div>
+        <a href="#articles">Notes</a>
+        <a href="#homelab">Homelab</a>
+        <a href="https://github.com/N01l4n" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </nav>
+
+    <header>
+      <span class="kicker">LYON · AUVERGNE RHÔNE ALPES · LINUX &amp; AUTOMATISATION</span>
+      <h1>Carnets techniques de Nollan M.</h1>
+      <p class="lead">Étudiant en informatique à Lyon (campus de la Doua). Je publie ici mes mémos d'administration Debian, de supervision Prometheus et d'automatisation Ansible pour mon homelab.</p>
+    </header>
+
+    <section id="articles">
+      <h2>Mémos et fiches récentes</h2>
+
+      <details open>
+        <summary>Durcissement SSH et nftables sur Debian 12 <span>DEBIAN · SEC</span></summary>
+        <p>Configuration minimale que j'applique sur chaque machine virtuelle fraîchement installée : authentification uniquement par clé Ed25519 et filtrage entrant strict.</p>
+        <pre>sudo sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo systemctl reload ssh
+sudo nft add table inet filter
+sudo nft add chain inet filter input '{ type filter hook input priority 0; policy drop; }'
+sudo nft add rule inet filter input ct state established,related accept
+sudo nft add rule inet filter input tcp dport 22 accept</pre>
+      </details>
+
+      <details>
+        <summary>Supervision légère Prometheus + Node Exporter <span>OBSERVABILITY</span></summary>
+        <p>Collecte des métriques CPU, RAM et disques sur un cluster de 3 nœuds Proxmox avec une empreinte mémoire réduite.</p>
+        <pre>services:
+  node_exporter:
+    image: prom/node-exporter:latest
+    network_mode: host
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    restart: unless-stopped</pre>
+      </details>
+
+      <details>
+        <summary>Provisioning Ansible pour machines de labo <span>ANSIBLE</span></summary>
+        <p>Playbook rapide pour déployer les paquets de base, configurer le fuseau Europe/Paris et activer unattended upgrades.</p>
+        <pre>- hosts: homelab
+  become: true
+  tasks:
+    - name: Installer outils de base
+      apt:
+        name: [htop, tmux, curl, git, ufw]
+        update_cache: true</pre>
+      </details>
+
+      <details>
+        <summary>Sauvegardes incrémentales chiffrées avec Restic <span>BACKUP</span></summary>
+        <p>Snapshot quotidien des volumes Docker avec rétention glissante sur 7 jours et 4 semaines.</p>
+        <pre>restic -r sftp:backup@192.0.2.10:/srv/backups backup /srv/docker
+restic -r sftp:backup@192.0.2.10:/srv/backups forget --keep-daily 7 --keep-weekly 4 --prune</pre>
+      </details>
+    </section>
+
+    <section id="homelab">
+      <h2>Architecture Homelab &amp; Intérêts</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Cluster Proxmox</h3>
+          <p>Deux mini PC fanless en haute disponibilité pour héberger mes conteneurs de test, DNS local et reverse proxy Caddy.</p>
+        </article>
+        <article class="card">
+          <h3>Parcours</h3>
+          <p>Licence Informatique à Lyon, stage administration Linux en PME (AlpinSys, région lyonnaise) et veille sur les conteneurs.</p>
+        </article>
+        <article class="card">
+          <h3>Hors clavier</h3>
+          <p>Randonnée dans le Vercors et les Alpes, photographie argentique 35mm et parties d'échecs rapides.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Nollan M. · Contact : nollan.m@example.invalid</span>
+      <a href="https://github.com/N01l4n" target="_blank" rel="noopener noreferrer">github.com/N01l4n</a>
+    </footer>
+  </div>
+</body>
+</html>
